@@ -74,9 +74,9 @@ BOLD  = "\033[1m"
 DIM   = "\033[2m"
 
 print(f"{DIM}{'=' * 36}{RESET}")
-print(f"{BOLD}Average time ({iterations} iterations){RESET}")
+print(f"{BOLD}{f'Average time ({iterations} iterations)':^36}{RESET}")
 print(f"{DIM}{'-' * 36}{RESET}")
-print(f"{'CPU (Single-Core):':<22}{RESET} {average_cpu_single:>10.2f} ms")
-print(f"{'CPU (Multi-Core):':<22}{RESET} {average_cpu_multi:>10.2f} ms")
-print(f"{'GPU (CUDA):':<22}{RESET} {average_gpu_time:>10.2f} ms")
+print(f"{'CPU Single-Core:':<22}{RESET} {average_cpu_single:>10.2f} ms")
+print(f"{'CPU Multi-Core:':<22}{RESET} {average_cpu_multi:>10.2f} ms")
+print(f"{'GPU:':<22}{RESET} {average_gpu_time:>10.2f} ms")
 print(f"{DIM}{'=' * 36}{RESET}")
