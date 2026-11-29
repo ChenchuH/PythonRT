@@ -6,24 +6,24 @@ import time
 def add_array_cpu_parallel(a, b, result):
     for i in prange(result.size):
         result[i] = a[i] + b[i]
-
-#kernel to fill d_a and d_b directly in VRAM
 @cuda.jit
 def init_arrays(a, b):
     id = cuda.grid(1)
     if id < a.size:
         a[id] = np.float32(id)
         b[id] = np.float32(id) * np.float32(10.0)
-
 @cuda.jit
 def add_array(a, b, result):
     id = cuda.grid(1)
     if id < result.size:
         result[id] = a[id] + b[id]
-
-n = 1_000_000_000
+        
 #You need 16GBs of Vram and 16GBs of RAM to run this code. If you don't have that much memory, reduce n to 1 million or so. 
+n = 1_000_000_000
 iterations = 100
+RESET = "\033[0m"
+BOLD  = "\033[1m"
+DIM   = "\033[2m"
 
 a = np.arange(n, dtype=np.float32)
 b = np.arange(n, dtype=np.float32) * 10
@@ -49,7 +49,6 @@ del a, b, cpu_result
 d_a = cuda.device_array(n, dtype=np.float32)
 d_b = cuda.device_array(n, dtype=np.float32)
 d_result = cuda.device_array(n, dtype=np.float32)
-
 threads_per_block = 256
 blocks_per_grid = (n + (threads_per_block - 1)) // threads_per_block
 
@@ -65,13 +64,7 @@ for _ in range(iterations):
     add_array[blocks_per_grid, threads_per_block](d_a, d_b, d_result)
 end.record()
 end.synchronize()
-
 average_gpu_time = cuda.event_elapsed_time(start, end) / iterations
-
-# ANSI Color Codes
-RESET = "\033[0m"
-BOLD  = "\033[1m"
-DIM   = "\033[2m"
 
 print(f"{DIM}{'=' * 36}{RESET}")
 print(f"{BOLD}{f'Average time ({iterations} iterations)':^36}{RESET}")
